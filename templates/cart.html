@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="page-title">Your Cart</h2>
+
+<div class="cart-box">
+{% for item in items %}
+    <div class="cart-item">
+        <span>{{ item.name }}</span>
+        <span>₹{{ item.price }} x {{ item.quantity }}</span>
+        <span>₹{{ item.item_total }}</span>
+    </div>
+{% endfor %}
+
+<hr>
+
+<h3>Total: ₹{{ total }}</h3>
+
+<a href="/place_order" class="btn-success">
+    Place Order
+</a>
+
+</div>
+
+{% endblock %}

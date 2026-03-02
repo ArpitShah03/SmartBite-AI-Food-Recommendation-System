@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="restaurant-header">
+    <h2>{{ restaurant.name }}</h2>
+    <p>⭐ {{ restaurant.rating }} | ⏱ {{ restaurant.avg_delivery_time }} mins</p>
+</div>
+
+<h3 class="section-title">Menu</h3>
+
+<div class="card-grid">
+{% for item in menu_items %}
+    <div class="card">
+        <h4>{{ item.item_name }}</h4>
+        <p>₹{{ item.price }}</p>
+        <p>{{ item.category }}</p>
+        <a href="/add_to_cart/{{ item.menu_id }}" class="btn-primary">
+            Add to Cart
+        </a>
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}

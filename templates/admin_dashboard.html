@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="page-title">Admin Analytics Dashboard 📊</h2>
+
+<div class="card-grid">
+
+    <div class="card">
+        <h3>Total Users</h3>
+        <p>{{ total_users }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Orders</h3>
+        <p>{{ total_orders }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Revenue</h3>
+        <p>₹ {{ total_revenue }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Average Order Value</h3>
+        <p>₹ {{ avg_order_value|round(2) }}</p>
+    </div>
+
+</div>
+
+<hr>
+
+<div class="card-grid">
+
+    <div class="card">
+        <h3>Most Ordered Item 🍕</h3>
+        {% if most_ordered_item %}
+            <p>{{ most_ordered_item[0] }}</p>
+        {% else %}
+            <p>No Data</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Top Restaurant 🏆</h3>
+        {% if top_restaurant %}
+            <p>{{ top_restaurant[0] }}</p>
+        {% else %}
+            <p>No Data</p>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

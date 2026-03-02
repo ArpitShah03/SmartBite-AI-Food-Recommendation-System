@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="page-title">AI Picks For You 🤖</h2>
+
+{% if items %}
+<div class="card-grid">
+    {% for item in items %}
+        <div class="card">
+            <h4>{{ item.item_name }}</h4>
+            <p>₹{{ item.price }}</p>
+            <p>Calories: {{ item.calories }}</p>
+            {% if item.is_veg == 1 %}
+                <p>🌱 Veg</p>
+            {% else %}
+                <p>🍗 Non-Veg</p>
+            {% endif %}
+            <a href="/add_to_cart/{{ item.menu_id }}" class="btn-primary">
+                Add to Cart
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No recommendations yet. Order something first 😉</p>
+{% endif %}
+
+{% endblock %}

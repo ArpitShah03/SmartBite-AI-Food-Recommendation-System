@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="page-title">Advanced Health AI 🥗</h2>
+
+<div class="form-box">
+    <form method="POST">
+
+        <label>Health Goal</label>
+        <select name="goal" required>
+            <option value="Weight Loss">Weight Loss</option>
+            <option value="Maintain">Maintain</option>
+            <option value="Weight Gain">Weight Gain</option>
+        </select>
+<br>
+<br>
+        <label>Diet Preference</label>
+        <select name="diet">
+            <option value="Any">Any</option>
+            <option value="Veg">Veg</option>
+        </select>
+<br>
+<br>
+        <label>Budget Range</label>
+
+        <select name="budget">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+<br>
+<br>
+        <button type="submit" class="btn-primary">Get Healthy Recommendations</button>
+    </form>
+</div>
+
+{% if message %}
+<hr>
+<h3>{{ message }}</h3>
+{% endif %}
+
+{% if items %}
+<div class="card-grid">
+    {% for item in items %}
+        <div class="card">
+            <h4>{{ item.item_name }}</h4>
+            <p>₹{{ item.price }}</p>
+            <p>Calories: {{ item.calories }}</p>
+            {% if item.is_veg == 1 %}
+                <p>🌱 Veg</p>
+            {% else %}
+                <p>🍗 Non-Veg</p>
+            {% endif %}
+            <a href="/add_to_cart/{{ item.menu_id }}" class="btn-success">
+                Add to Cart
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
