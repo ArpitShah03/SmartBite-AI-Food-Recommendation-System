@@ -5,7 +5,6 @@ import os
 app = Flask(__name__)
 app.secret_key = "smartbite_secret_key"
 
-# ---------------- DATABASE ----------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "smartbite.db")
 
@@ -15,17 +14,12 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
-
-# ---------------- HOME ----------------
 @app.route("/")
 def index():
     conn = get_db_connection()
     restaurants = conn.execute("SELECT * FROM Restaurants").fetchall()
     conn.close()
     return render_template("index.html", restaurants=restaurants)
-
-
-# ---------------- REGISTER ----------------
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -45,9 +39,6 @@ def register():
         return redirect("/login")
 
     return render_template("register.html")
-
-
-# ---------------- LOGIN ----------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -67,7 +58,7 @@ def login():
 
         if user:
 
-            session.clear()   # clear old session safely
+            session.clear() 
 
             session["user_id"] = user["user_id"]
             session["user_name"] = user["name"]
@@ -84,15 +75,10 @@ def login():
             return "Invalid Email or Password"
 
     return render_template("login.html")
-
-# ---------------- LOGOUT ----------------
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect("/")
-
-
-# ---------------- RESTAURANT DETAIL ----------------
 @app.route("/restaurant/<int:restaurant_id>")
 def restaurant_detail(restaurant_id):
     conn = get_db_connection()
@@ -112,9 +98,6 @@ def restaurant_detail(restaurant_id):
     return render_template("restaurant.html",
                            restaurant=restaurant,
                            menu_items=menu_items)
-
-
-# ---------------- ADD TO CART ----------------
 @app.route("/add_to_cart/<int:menu_id>")
 def add_to_cart(menu_id):
     if "cart" not in session:
@@ -146,11 +129,8 @@ def health_recommendations():
         base_query = "SELECT * FROM Menu_Items WHERE 1=1"
         params = []
 
-        # Diet Filter
         if diet == "Veg":
             base_query += " AND is_veg = 1"
-
-        # Goal Logic
         if goal == "Weight Loss":
             base_query += " AND calories <= 500 ORDER BY calories ASC"
             message = "Low calorie meals recommended for weight loss."
@@ -172,7 +152,6 @@ def health_recommendations():
         conn.close()
 
     return render_template("health.html", items=items, message=message)
-# ---------------- VIEW CART ----------------
 @app.route("/cart")
 def view_cart():
     if "cart" not in session or not session["cart"]:
@@ -204,8 +183,6 @@ def view_cart():
 
     return render_template("cart.html", items=items, total=total)
 
-
-# ---------------- PLACE ORDER ----------------
 @app.route("/place_order")
 def place_order():
     if "user_id" not in session:
@@ -246,9 +223,6 @@ def place_order():
     session["cart"] = {}
 
     return redirect("/orders")
-
-
-# ---------------- ORDER HISTORY ----------------
 @app.route("/orders")
 def order_history():
     if "user_id" not in session:
@@ -273,8 +247,6 @@ def admin_required():
     return True
 @app.route("/admin_dashboard")
 def admin_dashboard():
-
-    # 🔐 Proper Protection
     if "user_id" not in session:
         return redirect("/login")
 
@@ -282,8 +254,6 @@ def admin_dashboard():
         return "Unauthorized Access", 403
 
     conn = get_db_connection()
-
-    # 📊 Analytics Queries
     total_users = conn.execute(
         "SELECT COUNT(*) FROM Users"
     ).fetchone()[0]
@@ -331,7 +301,6 @@ def admin_dashboard():
         most_ordered_item=most_ordered_item,
         top_restaurant=top_restaurant
     )
-# ---------------- AI PICKS (HYBRID RECOMMENDATION) ----------------
 @app.route("/recommendations")
 def recommendations():
 
@@ -363,12 +332,10 @@ def recommendations():
 
     df = pd.DataFrame(data, columns=["user_id", "menu_id", "category"])
 
-    # Make sure user_id is int
     df["user_id"] = df["user_id"].astype(int)
 
     recommended_ids = set()
 
-    # ---------------- Collaborative Filtering ----------------
     user_item_matrix = pd.crosstab(df["user_id"], df["menu_id"])
 
     if user_id in user_item_matrix.index and len(user_item_matrix.index) > 1:
@@ -394,7 +361,6 @@ def recommendations():
             if len(recommended_ids) >= 6:
                 break
 
-    # ---------------- Category Based Boost ----------------
     user_categories = df[df["user_id"] == user_id]["category"].unique()
 
     if len(user_categories) > 0:
@@ -407,7 +373,6 @@ def recommendations():
         for row in category_items:
             recommended_ids.add(row["menu_id"])
 
-    # ---------------- Final Fetch ----------------
     items = []
 
     if recommended_ids:
@@ -417,7 +382,6 @@ def recommendations():
             tuple(recommended_ids)
         ).fetchall()
 
-    # Final fallback
     if not items:
         items = conn.execute("""
             SELECT * FROM Menu_Items
@@ -428,7 +392,6 @@ def recommendations():
     conn.close()
 
     return render_template("recommendations.html", items=items)
-# ---------------- ADVANCED HEALTH AI ----------------
 @app.route("/bmi_recommendation", methods=["GET", "POST"])
 def bmi_recommendation():
 
@@ -446,8 +409,6 @@ def bmi_recommendation():
                 bmi = weight / (height * height)
 
                 conn = get_db_connection()
-
-                # ---------------- BMI Category Logic ----------------
                 if bmi < 18.5:
                     category = "Underweight"
                     query = "SELECT * FROM Menu_Items ORDER BY calories DESC LIMIT 6"
@@ -473,27 +434,21 @@ def bmi_recommendation():
     return render_template("bmi.html", bmi=bmi, category=category, items=items)
     conn = get_db_connection()
 
-    # Total Users
     total_users = conn.execute(
         "SELECT COUNT(*) FROM Users"
     ).fetchone()[0]
 
-    # Total Orders
     total_orders = conn.execute(
         "SELECT COUNT(*) FROM Orders"
     ).fetchone()[0]
 
-    # Total Revenue
     total_revenue = conn.execute(
         "SELECT IFNULL(SUM(total_amount),0) FROM Orders"
     ).fetchone()[0]
 
-    # Average Order Value
     avg_order_value = conn.execute(
         "SELECT IFNULL(AVG(total_amount),0) FROM Orders"
     ).fetchone()[0]
-
-    # Most Ordered Item
     most_ordered_item = conn.execute("""
         SELECT m.item_name, COUNT(*) as total
         FROM Order_Items oi
@@ -503,7 +458,6 @@ def bmi_recommendation():
         LIMIT 1
     """).fetchone()
 
-    # Top Restaurant
     top_restaurant = conn.execute("""
         SELECT r.name, COUNT(*) as total_orders
         FROM Orders o
@@ -526,6 +480,5 @@ def bmi_recommendation():
         most_ordered_item=most_ordered_item,
         top_restaurant=top_restaurant
     )
-# ---------------- RUN ----------------
 if __name__ == "__main__":
     app.run(debug=True)
